@@ -1,15 +1,23 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ContentOps AI - Enterprise Content Operations Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: content
+    description: Content piece management
+  - name: pipeline
+    description: Agent pipeline operations
+  - name: metrics
+    description: Content intelligence and analytics
+  - name: compliance
+    description: Brand governance and compliance
+
 paths:
   /healthz:
     get:
@@ -24,6 +32,353 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /content:
+    get:
+      operationId: listContent
+      tags: [content]
+      summary: List all content pieces
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: contentType
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: channel
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of content pieces
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContentPiece"
+    post:
+      operationId: createContent
+      tags: [content]
+      summary: Create a new content piece
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContentBody"
+      responses:
+        "201":
+          description: Created content piece
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPiece"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /content/{id}:
+    get:
+      operationId: getContent
+      tags: [content]
+      summary: Get a single content piece
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Content piece
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPiece"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateContent
+      tags: [content]
+      summary: Update a content piece
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateContentBody"
+      responses:
+        "200":
+          description: Updated content piece
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPiece"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteContent
+      tags: [content]
+      summary: Delete a content piece
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /content/{id}/submit:
+    post:
+      operationId: submitContent
+      tags: [pipeline]
+      summary: Submit content to the agent pipeline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pipeline started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPiece"
+        "400":
+          description: Already in pipeline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /content/{id}/approve:
+    post:
+      operationId: approveContent
+      tags: [pipeline]
+      summary: Human approval gate - approve content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewActionBody"
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPiece"
+        "400":
+          description: Not in approval state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /content/{id}/reject:
+    post:
+      operationId: rejectContent
+      tags: [pipeline]
+      summary: Human approval gate - reject content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewActionBody"
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPiece"
+        "400":
+          description: Not in approval state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /content/{id}/publish:
+    post:
+      operationId: publishContent
+      tags: [pipeline]
+      summary: Publish approved content to all channels
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPiece"
+        "400":
+          description: Not approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /content/{id}/pipeline-events:
+    get:
+      operationId: getPipelineEvents
+      tags: [pipeline]
+      summary: Get pipeline event log for a content piece
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of pipeline events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PipelineEvent"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /metrics:
+    get:
+      operationId: getMetrics
+      tags: [metrics]
+      summary: Get content intelligence metrics dashboard
+      responses:
+        "200":
+          description: Metrics summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricsSummary"
+
+  /compliance-flags:
+    get:
+      operationId: listComplianceFlags
+      tags: [compliance]
+      summary: List all active brand governance compliance flags
+      responses:
+        "200":
+          description: List of compliance flags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ComplianceFlag"
+
+  /compliance-flags/{id}/resolve:
+    post:
+      operationId: resolveComplianceFlag
+      tags: [compliance]
+      summary: Mark a compliance flag as resolved
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resolved flag
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplianceFlag"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +389,250 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    ContentPiece:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        body:
+          type: string
+        contentType:
+          type: string
+          description: "blog | social | email | sales"
+        status:
+          type: string
+          description: "draft | review | compliance_check | localization | pending_approval | approved | published | rejected"
+        channel:
+          type: string
+          description: "linkedin | twitter | email | blog | all"
+        targetAudience:
+          type: string
+        language:
+          type: string
+        complianceScore:
+          type: ["integer", "null"]
+        engagementScore:
+          type: ["integer", "null"]
+        reviewerNote:
+          type: ["string", "null"]
+        localizedVersions:
+          type: ["integer", "null"]
+          description: Number of localized versions generated
+        publishedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - body
+        - contentType
+        - status
+        - channel
+        - targetAudience
+        - language
+        - complianceScore
+        - engagementScore
+        - reviewerNote
+        - localizedVersions
+        - publishedAt
+        - createdAt
+        - updatedAt
+
+    CreateContentBody:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+        contentType:
+          type: string
+        channel:
+          type: string
+        targetAudience:
+          type: string
+        language:
+          type: string
+      required:
+        - title
+        - body
+        - contentType
+        - channel
+        - targetAudience
+        - language
+
+    UpdateContentBody:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+        contentType:
+          type: string
+        channel:
+          type: string
+        targetAudience:
+          type: string
+        language:
+          type: string
+
+    ReviewActionBody:
+      type: object
+      properties:
+        reviewerNote:
+          type: string
+      required:
+        - reviewerNote
+
+    PipelineEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        contentId:
+          type: integer
+        agentName:
+          type: string
+        stageName:
+          type: string
+        action:
+          type: string
+        details:
+          type: string
+        success:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - contentId
+        - agentName
+        - stageName
+        - action
+        - details
+        - success
+        - createdAt
+
+    MetricsSummary:
+      type: object
+      properties:
+        totalContent:
+          type: integer
+        publishedThisMonth:
+          type: integer
+        avgCycleTimeDays:
+          type: number
+        avgComplianceScore:
+          type: number
+        pendingApprovals:
+          type: integer
+        activeComplianceFlags:
+          type: integer
+        contentByStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusCount"
+        contentByType:
+          type: array
+          items:
+            $ref: "#/components/schemas/TypeCount"
+        recentThroughput:
+          type: array
+          items:
+            $ref: "#/components/schemas/ThroughputPoint"
+      required:
+        - totalContent
+        - publishedThisMonth
+        - avgCycleTimeDays
+        - avgComplianceScore
+        - pendingApprovals
+        - activeComplianceFlags
+        - contentByStatus
+        - contentByType
+        - recentThroughput
+
+    StatusCount:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+      required:
+        - status
+        - count
+
+    TypeCount:
+      type: object
+      properties:
+        contentType:
+          type: string
+        count:
+          type: integer
+      required:
+        - contentType
+        - count
+
+    ThroughputPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        published:
+          type: integer
+        submitted:
+          type: integer
+      required:
+        - date
+        - published
+        - submitted
+
+    ComplianceFlag:
+      type: object
+      properties:
+        id:
+          type: integer
+        contentId:
+          type: integer
+        contentTitle:
+          type: string
+        flagType:
+          type: string
+          description: "tone | terminology | regulatory | brand"
+        severity:
+          type: string
+          description: "low | medium | high"
+        description:
+          type: string
+        resolved:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - contentId
+        - contentTitle
+        - flagType
+        - severity
+        - description
+        - resolved
+        - createdAt

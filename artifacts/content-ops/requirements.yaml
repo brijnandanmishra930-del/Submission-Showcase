@@ -1,0 +1,19 @@
+packages:
+  "recharts": "Dashboard analytics charts and data visualization"
+  "framer-motion": "Page transitions and micro-interactions"
+  "date-fns": "Date formatting for pipeline events and content creation"
+  "react-hook-form": "Form state management"
+  "@hookform/resolvers": "Zod validation resolver for forms"
+  "zod": "Schema validation for forms"
+  "clsx": "Classname utility"
+  "tailwind-merge": "Tailwind class merge utility"
+
+images:
+  - path: "artifacts/content-ops/public/images/logo-icon.png"
+    description: "Minimal geometric brand mark icon for an enterprise AI content operations platform, deep indigo and cyan glowing colors on a solid dark background, clean and professional"
+    aspect_ratio: "1:1"
+
+notes:
+  - We use standard @workspace/api-client-react hooks for all API interactions
+  - Dark mode is forced globally via document.documentElement.classList in App.tsx
+  - Full pipeline agent log and human approval gates are handled via standard mutations
